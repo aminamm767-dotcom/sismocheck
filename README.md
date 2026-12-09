@@ -94,13 +94,19 @@ lancer.sh              # Linux/Mac : même chose en shell
 ## Installation
 
 ```bash
+# Le plus simple : double-cliquer sur lancer.bat (Windows) ou ./lancer.sh
+# (Linux/Mac) — le venv et les dépendances sont installés automatiquement
+# la première fois (internet requis une seule fois pour pip).
+# Robot Structural Analysis Professional 2022+ + licence Autodesk requise
+# (Windows, extraction .rtd uniquement).
+
+# Installation manuelle (si besoin) :
 # Linux / Mac (moteur + web, sans extraction Robot)
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 # Windows (extraction Robot)
 python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
 # + pythonnet (extracteur) : pip install pythonnet
-# Robot Structural Analysis Professional 2022+ + licence Autodesk requise
 ```
 
 ## Utilisation — application web (v0.3, recommandé)
