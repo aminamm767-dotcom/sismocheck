@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Fichiers Robot / données de projet — ne jamais versionner
+*.rtd
+*.rtt
+*.bak
+*.tmp
+
+# Sorties générées localement
+modele.json
+diagnostic_*.json
+diagnostic_etude.json
+*.pdf
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

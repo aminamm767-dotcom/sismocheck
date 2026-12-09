@@ -1,0 +1,55 @@
+% SismoCheck — Rapport de pré-diagnostic (Phase 8)
+% LaTeX académique, français, noir et blanc. Compiler avec XeLaTeX/LuaLaTeX
+% ou pdflatex (remplacer fontspec par \usepackage{lmodern} si besoin).
+% Les valeurs entre << >> sont à remplacer par le moteur (diagnostic + coût).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[french]{babel}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\usepackage{array,tabularx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small SismoCheck --- Pré-diagnostic sismique}
+\fancyhead[R]{\small RPS 2000/2011}
+\fancyfoot[C]{\small\thepage}
+\begin{document}
+\begin{center}
+{\Large\bfseries Rapport de pré-diagnostic sismique}\\[4pt]
+{\large SismoCheck --- Bâtiment <<NOM\_BATIMENT>>}\\[6pt]
+\end{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\textbf{Fichier Robot} & <<FICHIER\_RTD>> (copie analysée, original non modifié, SHA-256 vérifié) \\
+\textbf{Zone / Classe / Site} & Zone <<ZONE>>, Classe <<CLASSE>>, Site <<SITE>> \\
+\textbf{Date} & <<DATE>> \\
+\end{tabularx}
+\vspace{6pt}\hrule\vspace{6pt}
+\section{Résultat global}
+Niveau de risque (indicatif) : \textbf{<<NIVEAU>>} --- score <<SCORE>>/100.
+Ce pré-diagnostic est indicatif. Il ne remplace pas l'étude complète d'un ingénieur agréé, notamment en cas de risque élevé.
+\section{Critères vérifiés}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Code} & \textbf{Statut} & \textbf{Détail} \\
+\midrule
+<<LIGNES\_CRITERES>> \\
+\bottomrule
+\end{tabularx}
+\section{Recommandations}
+\begin{itemize}
+<<RECOMMANDATIONS>>
+\end{itemize}
+\section{Estimation indicative du coût de mise en conformité}
+Fourchette : \textbf{<<COUT\_BAS>> -- <<COUT\_HAUT>> DH}.
+Prix unitaires : hypothèses à valider par devis au Maroc. Cette estimation n'est pas un devis contractuel.
+\begin{tabularx}{\textwidth}{@{}l r r@{}}
+\toprule
+\textbf{Poste} & \textbf{Bas (DH)} & \textbf{Haut (DH)} \\
+\midrule
+<<LIGNES\_COUT>> \\
+\bottomrule
+\end{tabularx}
+\section{Limites}
+Critères non vérifiables : données absentes de Robot ou seuil RPS non confirmé dans le texte officiel. Voir le dossier de phases, tableau [FAIT]/[HYPOTHÈSE]/[INCERTAIN].
+\end{document}

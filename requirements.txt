@@ -1,0 +1,6 @@
+# Linux (moteur, tests, rapport) : Python 3.11+
+pytest>=8
+# Windows uniquement (extracteur Robot) :
+# pythonnet>=3.0   # clr.AddReference("Interop.RobotOM.dll")
+# Robot Structural Analysis Professional 2022+ avec licence Autodesk
+# (version exacte à tester sur le poste de l'utilisateur)
