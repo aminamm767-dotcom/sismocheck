@@ -1,1 +1,51 @@
-{"A":0.14,"classe_batiment":"III","ductilite":"ND1","effort_tranchant_base_robot_kN":900,"effort_tranchant_base_rps_kN":600,"fichier_source":"exemple_irregulier.rtd","hauteur_totale_m":15.0,"largeur_m":12.0,"longueur_m":20.0,"nb_poteaux_a_chemiser":12,"niveaux":[{"hauteur_m":3.0,"masse":300,"nom":"RDC","rigidite":100},{"hauteur_m":3.0,"masse":290,"nom":"R+1","rigidite":60},{"hauteur_m":3.0,"masse":200,"nom":"R+2","rigidite":55},{"hauteur_m":3.0,"masse":190,"nom":"R+3","rigidite":50}],"periode_fondamentale_s":0.9,"saillie_x_m":8.0,"saillie_y_m":1.0,"site":"S3","surface_totale_m2":720,"surface_voiles_a_ajouter_m2":30,"systeme_contreventement":"portiques","zone_acceleration":3}
+{
+  "A": 0.14,
+  "classe_batiment": "III",
+  "ductilite": "ND1",
+  "effort_tranchant_base_robot_kN": 900,
+  "effort_tranchant_base_rps_kN": 600,
+  "fichier_source": "exemple_irregulier.rtd",
+  "hauteur_totale_m": 15.0,
+  "largeur_m": 12.0,
+  "longueur_m": 20.0,
+  "nb_poteaux_a_chemiser": 12,
+  "niveaux": [
+    {
+      "hauteur_m": 3.0,
+      "masse": 300,
+      "nom": "RDC",
+      "rigidite": 100
+    },
+    {
+      "hauteur_m": 3.0,
+      "masse": 290,
+      "nom": "R+1",
+      "rigidite": 60
+    },
+    {
+      "hauteur_m": 3.0,
+      "masse": 200,
+      "nom": "R+2",
+      "rigidite": 55
+    },
+    {
+      "hauteur_m": 3.0,
+      "masse": 190,
+      "nom": "R+3",
+      "rigidite": 50
+    }
+  ],
+  "periode_fondamentale_s": 0.9,
+  "saillie_x_m": 8.0,
+  "saillie_y_m": 1.0,
+  "site": "S3",
+  "surface_totale_m2": 720,
+  "surface_voiles_a_ajouter_m2": 30,
+  "systeme_contreventement": "portiques",
+  "zone_acceleration": 3,
+  "zone_vitesse": 3,
+  "poids_total_kN": 5100,
+  "deplacement_inter_etage_max_m": 0.04,
+  "hauteur_etage_m": 3.0,
+  "deplacement_global_max_m": 0.09
+}

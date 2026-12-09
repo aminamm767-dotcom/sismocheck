@@ -7,11 +7,21 @@ from __future__ import annotations
 # [HYPOTHÈSE à valider] Prix unitaires indicatifs, Maroc, 2026, à confirmer
 # par 2-3 devis d'entreprises / bureaux d'études. Ne pas utiliser tels quels
 # dans un rapport client sans validation.
+# Repères web (pas des devis, ordre de grandeur seulement) :
+# - Étude structure villa 150 m² : 10 000–25 000 DH (lechantier.ma, 2026) ;
+#   immeuble R+4 : 80 000–200 000 DH ; honoraires BET = 1–3 % des travaux.
+# - Béton B25 prêt à l'emploi : 708–917 DH/m³ HT ; acier HA Fe E500 :
+#   7,5–8,34 DH/kg (CITURBAREA, prix de référence déc. 2026, Rabat).
+#   Un voile de 15 cm, c'est ~0,15 m³ de béton/m² (≈ 110–140 DH) + acier
+#   + coffrage + main-d'œuvre : la fourchette 1 200–2 200 DH/m² reste
+#   large et à confirmer par devis — elle n'est PAS déduite de ces repères.
+# - Chemisage poteau : AUCUN repère public trouvé — fourchette purement
+#   indicative, à valider en priorité par devis.
 PRIX = {
     "chemisage_poteau_DH_ml": (800, 1500),      # chemisage béton armé, par ml de poteau
     "voile_BA_DH_m2": (1200, 2200),             # voile BA ajouté, par m2
     "reprise_fondation_DH_m2": (400, 900),      # par m2 de surface bâtie concernée
-    "etude_complete_DH": (8000, 25000),         # étude complète bureau d'études, petit bâtiment
+    "etude_complete_DH": (10000, 25000),        # étude structure villa 150 m² (repère lechantier.ma 2026)
     "forfait_diagnostic_DH": (150, 300),        # prix de vente SismoCheck par diagnostic [HYPOTHÈSE]
 }
 

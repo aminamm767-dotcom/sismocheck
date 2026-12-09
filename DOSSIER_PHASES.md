@@ -150,10 +150,66 @@ Convention: **[FAIT]** = vérifié par une source citée. **[HYPOTHÈSE à valid
 ## Corrections intégrées le 09/12 (fichiers relus par l'utilisateur)
 
 - `extracteur_robot.py`, `app_tk.py`, `cout.py` : versions révisées intégrées telles quelles. `diagnostic.py` : identique à la version déjà corrigée (R5, saillies `None`).
-- Sécurité Linux testée ici : `tests/test_securite.py` — empreinte/copie, détection de modification, timeout réel, `pids_robot()` vide hors Windows. **7 tests passent au total** (`pytest tests/` : 3 diagnostic + 4 sécurité).
+- Sécurité Linux testée ici : `tests/test_securite.py` — empreinte/copie, détection de modification, timeout réel, `pids_robot()` vide hors Windows. **21 tests passent au total** (`pytest tests/` : voir § Corrections du 09/12).
 - Pytest lancé ici : **3/3 diagnostic passent**. Cas « conforme » : R5 reste « conforme » — son JSON contenait déjà `saillie_x_m: 2.0` et `saillie_y_m: 1.0`, donc aucun ajout n'était nécessaire. Cas `etude.rtd` partiel : R5 « non vérifiable », 1 conforme / 9 non vérifiables.
 - `test_etude_windows.py` mis à jour vers la nouvelle API de l'extracteur (`empreinte`, `suivi`, timeout).
 - Robot : rien n'a été exécuté. Aucun test Robot ici (Linux, pas de Robot, pas de licence).
+
+
+## Corrections du 09/12 (après relecture — version 0.2)
+
+### RPS 2011 : trois erreurs corrigées dans le moteur
+1. **Formule de l'effort tranchant.** L'ancienne version écrivait V = A·S·D·I·W/k
+   avec A = accélération. La formule RPS 2011 est **F = υ·S·D·I·W/K (éq. 6.1)**,
+   où υ est le coefficient de **vitesse** de zone (Tableau 5.1 : 0 / 0,07 / 0,10 /
+   0,13 / 0,17). Le moteur calcule désormais V_RPS lui-même quand υ, S, D, I, K,
+   W et T sont connus (ex. conforme : D = 2,02, V_RPS = 409 kN).
+2. **Sites.** S3 = **1,40** en RPS 2011 (l'ancienne valeur 1,50 venait du RPS 2000).
+   S1=1,0 ; S2=1,2 ; S3=1,4 ; S4=1,8 ; S5 = spécialiste (Tableau 5.2).
+3. **Facteur D.** Implémenté (Tableau 5.3, §5.2.3.3) en fonction de T et du
+   rapport Za/Zv. Déplacements (§8.4) : K·Δel ≤ 0,007·h (classe I),
+   ≤ 0,010·h (classes II et III) ; Δg ≤ 0,004·H. Stabilité (§8.2.3) :
+   θ = K·W·Δel/(V·h) ≤ 0,10. Période forfaitaire §6.3 (portiques BA :
+   0,075·H^(3/4) ; voiles : 0,09·H/√L). Régularité en élévation : rigidité
+   **et** masse ≤ 30 % (l'ancienne limite masse ≤ 15 % confondait avec le retrait).
+   Sources : texte RPS 2011 reproduit, application de vérification RPS 2011
+   (github.com/km1965/MK-Verifications_Sismique-RPS2011), Neogenesis.
+   [FAIT - sources secondaires concordantes] — texte officiel à relire.
+4. **Points encadrante traités.** R1–R3 = statut **« renseigné »** (pas
+   « conforme »), exclu du score. H > 60 m / T > 2 s = **« hors domaine »**
+   (pas « non conforme »), exclu du score. R8 : V Robot > V RPS = conforme,
+   côté sûr (§6.4.1.b : seul V Robot < 0,90·V RPS est non conforme).
+
+### Extracteur Robot : il lit plus que des comptages
+- Coordonnées des nœuds (IRobotNode.X/Y/Z, hors nœuds de calcul) → plan
+  (longueur/largeur), hauteur totale, niveaux (cotes Z distinctes), surface
+  approximative. Testé sans Robot sur les coordonnées de etude.rtd (6×6 m, 5 m).
+- Réactions aux appuis (cas sismique) → effort tranchant à la base ;
+  déplacements des nœuds → déplacement global max. Testé avec un mock Robot.
+- **Reste non lu :** période modale (noms RobotOM non validés sans Robot —
+  à saisir depuis l'analyse modale ; le moteur l'estime par §6.3 sinon),
+  saillies (non calculables depuis la boîte englobante), déplacement
+  inter-étages par niveau. Ces champs restent None + avertissement.
+
+### Rapport PDF : il existe
+- `sismocheck/rapport.py` : remplit `rapport/rapport_modele.tex` (aucun
+  `<<...>>` ne survit, testé) et génère le PDF avec fpdf2 (A4, noir et blanc,
+  3 pages pour les exemples). Bouton « Exporter le rapport (PDF + .tex) »
+  dans l'interface. La compilation XeLaTeX du .tex rempli reste à vérifier
+  sur Windows / Overleaf (pas de LaTeX sur ce poste).
+
+### Prix : repères web, toujours hypothèses
+- Étude structure villa 150 m² : 10 000–25 000 DH (lechantier.ma, 2026) —
+  l'étude complète passe de 8 000 à 10 000 DH en borne basse ; cas irrégulier :
+  113 200–238 600 DH. Béton B25 : 708–917 DH/m³ HT ; acier HA : 7,5–8,34 DH/kg
+  (CITURBAREA, déc. 2026). Chemisage poteau : aucun repère public trouvé,
+  fourchette 800–1 500 DH/ml à valider en priorité par devis.
+
+### Tests : 21 passed
+Diagnostic (7) + sécurité (4) + extracteur/mock (6) + rapport (4).
+Cas conforme : 9 conformes, 0 non conforme, 1 non vérifiable (R6), score 4.
+Cas irrégulier : 4 conformes, 5 non conformes, score 54.
+Cas etude.rtd partiel : 2 conformes, 0 non conforme, 11 non vérifiables, score 34.
 
 ## Tableau récapitulatif — à valider
 

@@ -1,5 +1,7 @@
-# Linux (moteur, tests, rapport) : Python 3.11+
+# SismoCheck — dépendances
+# Installer de préférence dans un venv : python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 pytest>=8
+fpdf2>=2.7
 # Windows uniquement (extracteur Robot) :
 # pythonnet>=3.0   # clr.AddReference("Interop.RobotOM.dll")
 # Robot Structural Analysis Professional 2022+ avec licence Autodesk
