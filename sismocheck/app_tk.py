@@ -5,7 +5,7 @@ un fichier modèle .json (test sans Robot) -> 2) Compléter zone/classe/site
 Aucun envoi Internet. L'original .rtd n'est jamais ouvert directement :
 voir extracteur_robot.py (copie + hash SHA-256).
 """
-import json, sys, tkinter as tk
+import json, subprocess, sys, threading, tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -50,14 +50,63 @@ class App(tk.Tk):
             self.chemin.set(p)
 
     def choisir_rtd(self):
-        messagebox.showinfo("Robot (Windows)",
-            "Sur Windows : l'extraction Robot ouvre une COPIE du .rtd, en invisible, sans sauvegarde.\n"
-            "Utilisez : python -m sismocheck.extracteur_robot fichier.rtd -o modele.json\n"
-            "puis chargez le .json ici. L'extraction directe depuis cette fenêtre n'est pas activée en V1.")
+        """Choisir un .rtd ET l'extraire directement (Windows + Robot).
+        L'extracteur ouvre une COPIE du .rtd, en invisible, sans sauvegarde,
+        puis le .json produit est chargé automatiquement. L'extraction tourne
+        dans un thread pour ne pas figer la fenêtre."""
         p = filedialog.askopenfilename(filetypes=[("Robot", "*.rtd")])
-        if p:
-            self.chemin.set(p)
-            self.modele = {}  # un .rtd n'est pas un modèle : extraire d'abord en .json
+        if not p:
+            return
+        self.chemin.set(p)
+        self.modele = {}
+        sortie = Path(p).with_name(Path(p).stem + "_modele.json")
+        self.resultat.delete("1.0", "end")
+        self.resultat.insert("1.0",
+            "Extraction Robot en cours...\nRobot s'ouvre en invisible sur une COPIE du fichier, "
+            "sans sauvegarde. Ne fermez pas la fenêtre, cela peut prendre 1 à 2 minutes.\n"
+            f"Le modèle sera écrit dans : {sortie}")
+        racine = Path(__file__).resolve().parents[1]
+        def travail():
+            try:
+                res = subprocess.run(
+                    [sys.executable, "-m", "sismocheck.extracteur_robot", p,
+                     "-o", str(sortie), "--timeout", "120"],
+                    capture_output=True, text=True, timeout=180, cwd=str(racine))
+                self.after(0, lambda: self._fin_extraction(res, sortie))
+            except Exception as e:  # noqa: BLE001
+                self.after(0, lambda e=e: self._erreur_extraction(str(e)))
+        threading.Thread(target=travail, daemon=True).start()
+
+    def _fin_extraction(self, res, sortie):
+        if res.returncode == 0 and sortie.exists():
+            try:
+                self.modele = json.loads(sortie.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as e:
+                messagebox.showerror("Extraction Robot", f"Modèle JSON illisible : {e}")
+                return
+            nb_n = self.modele.get("nb_noeuds")
+            nb_b = self.modele.get("nb_barres")
+            avert = self.modele.get("extraction_avertissements", [])
+            self.resultat.delete("1.0", "end")
+            self.resultat.insert("1.0",
+                f"Extraction réussie : {nb_n} noeuds, {nb_b} barres, "
+                f"{len(self.modele.get('cas_de_charges', []))} cas de charges.\n"
+                f"Modèle : {sortie}\n"
+                "Complétez Za / Zv / classe / site si besoin, puis cliquez sur « 3. Lancer le diagnostic ».\n"
+                + ("\nAvertissements :\n- " + "\n- ".join(avert) if avert else ""))
+        else:
+            detail = (res.stdout + "\n" + res.stderr).strip()[-800:] if res else "sans détail"
+            if res and res.returncode == 3:
+                detail = "Robot est déjà ouvert. Fermez-le puis réessayez."
+            messagebox.showerror("Extraction Robot",
+                "L'extraction a échoué.\n\n" + detail +
+                "\n\nEn ligne de commande :\n"
+                "python -m sismocheck.extracteur_robot fichier.rtd -o modele.json")
+            self.resultat.delete("1.0", "end")
+            self.resultat.insert("1.0", "Extraction échouée : " + detail)
+
+    def _erreur_extraction(self, msg):
+        messagebox.showerror("Extraction Robot", f"Erreur : {msg}")
 
     def lancer(self):
         if not self.modele:
