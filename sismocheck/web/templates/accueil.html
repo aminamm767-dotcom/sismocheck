@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}SismoCheck — Pré-diagnostic sismique RPS 2000/2011{% endblock %}
+{% block content %}
+  <ol class="stepper" aria-label="Étapes du diagnostic">
+    <li class="current"><span class="step-num">1</span><span class="step-label">Accueil</span></li>
+    <li><span class="step-num">2</span><span class="step-label">Importer</span></li>
+    <li><span class="step-num">3</span><span class="step-label">Paramètres</span></li>
+    <li><span class="step-num">4</span><span class="step-label">Résultats</span></li>
+    <li><span class="step-num">5</span><span class="step-label">Rapport</span></li>
+  </ol>
+
+  <section class="hero">
+    <p class="eyebrow">FSTG Marrakech · Génie Civil GC3 · Entrepreneuriat &amp; Innovation</p>
+    <h1>Pré-diagnostic sismique des petits bâtiments</h1>
+    <p class="lead">SismoCheck analyse un modèle Robot Structural Analysis (.rtd), vérifie les
+      critères applicables du RPS 2000/2011, donne un niveau de risque et une estimation
+      indicative du coût de mise en conformité — en quelques minutes, sans quitter votre PC.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('import_page') }}">Importer un modèle Robot →</a>
+      <button class="btn btn-ghost btn-lg" type="button" data-voir-resultat data-exemple="irregulier">Voir un exemple de résultat</button>
+    </div>
+  </section>
+
+  {% if etat.modele_resume %}
+  <section class="section" aria-label="Modèle chargé">
+    <div class="card">
+      <h2>Modèle chargé : {{ etat.modele_resume.fichier_source or "modèle" }}</h2>
+      <p class="sub">
+        {% if etat.diagnostic %}
+          Diagnostic calculé — score {{ etat.diagnostic.score_risque }}/100 · {{ etat.diagnostic.niveau }}.
+          <a class="btn btn-primary" href="{{ url_for('resultats') }}">Voir les résultats →</a>
+        {% else %}
+          Complétez les paramètres puis lancez le diagnostic.
+          <a class="btn btn-primary" href="{{ url_for('parametres') }}">Compléter les paramètres →</a>
+        {% endif %}
+      </p>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="section" aria-labelledby="t-comment">
+    <h2 id="t-comment">Comment ça marche</h2>
+    <p class="sub">Trois étapes, un rapport. Aucune donnée ne quitte votre ordinateur.</p>
+    <div class="grid grid-3">
+      <a class="card card-link" href="{{ url_for('import_page') }}">
+        <div class="icon">⇪</div>
+        <h3><span class="step-num-big">1</span>Importer</h3>
+        <p>Glissez votre fichier <strong>.rtd</strong> (Robot) ou un modèle <strong>.json</strong>.
+          SismoCheck ouvre toujours une <strong>copie</strong> du fichier, en invisible, sans
+          jamais sauvegarder — l'original n'est jamais modifié.</p>
+      </a>
+      <a class="card card-link" href="{{ url_for('parametres') }}">
+        <div class="icon">⚙</div>
+        <h3><span class="step-num-big">2</span>Diagnostiquer</h3>
+        <p>Complétez la zone sismique (Za/Zv), la classe et le site. Le moteur RPS 2011
+          vérifie les critères R1 à R11 : régularité, effort tranchant
+          F&nbsp;=&nbsp;υ·S·D·I·W/K, déplacements, stabilité.</p>
+      </a>
+      <a class="card card-link" href="{{ url_for('rapport') }}">
+        <div class="icon red">▤</div>
+        <h3><span class="step-num-big">3</span>Rapport</h3>
+        <p>Téléchargez le <strong>rapport PDF</strong> académique (noir et blanc), le
+          <strong>.tex rempli</strong> et le <strong>diagnostic JSON</strong> — prêts à
+          joindre à votre dossier.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-exemples">
+    <h2 id="t-exemples">Essayer sans Robot — exemples fournis</h2>
+    <p class="sub">Aucune licence Robot ? Les trois exemples ci-dessous fonctionnent sur n'importe quel PC.</p>
+    <div class="grid grid-3">
+      <button class="card card-link exemple-cta" type="button" data-exemple="conforme">
+        <h3>Bâtiment conforme</h3>
+        <p>R+3 régulier, 20 × 12 m, zone 2, site S2.</p>
+        <p><span class="badge badge-ok">score 4/100</span> <span class="muted small">Risque faible, mais incomplet</span></p>
+      </button>
+      <button class="card card-link exemple-cta" type="button" data-exemple="irregulier">
+        <h3>Bâtiment irrégulier</h3>
+        <p>R+3, saillie 8 m et étage souple, zone 3, site S3.</p>
+        <p><span class="badge badge-bad">score 54/100</span> <span class="muted small">Risque modéré · 5 non-conformités</span></p>
+      </button>
+      <button class="card card-link exemple-cta" type="button" data-exemple="etude">
+        <h3>etude.rtd — modèle test</h3>
+        <p>Petite coque 6 × 6 m, 1 niveau, sans cas sismique.</p>
+        <p><span class="badge badge-warn">score 34/100</span> <span class="muted small">11 critères non vérifiables</span></p>
+      </button>
+    </div>
+  </section>
+
+  <div class="alert alert-warn" role="note">
+    <strong>Important :</strong> SismoCheck donne un pré-diagnostic <strong>indicatif</strong>.
+    Il ne remplace pas l'étude complète d'un ingénieur agréé, notamment en cas de risque élevé.
+    Une donnée manquante donne « non vérifiable » — jamais « conforme » par défaut.
+  </div>
+{% endblock %}

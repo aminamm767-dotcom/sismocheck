@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}SismoCheck — Importer un modèle{% endblock %}
+{% block content %}
+  <ol class="stepper" aria-label="Étapes du diagnostic">
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Accueil</span></li>
+    <li class="current"><span class="step-num">2</span><span class="step-label">Importer</span></li>
+    <li><span class="step-num">3</span><span class="step-label">Paramètres</span></li>
+    <li><span class="step-num">4</span><span class="step-label">Résultats</span></li>
+    <li><span class="step-num">5</span><span class="step-label">Rapport</span></li>
+  </ol>
+
+  <section class="section">
+    <h1>Importer un modèle</h1>
+    <p class="sub">Un fichier Robot <strong>.rtd</strong> (Windows) ou un modèle <strong>.json</strong> déjà extrait.
+      Votre fichier original n'est jamais ouvert directement : SismoCheck travaille sur une copie,
+      vérifiée par empreinte SHA-256, puis supprimée.</p>
+
+    <div class="alert alert-warn" id="import-erreur" role="alert" hidden></div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Glisser un fichier .rtd ou .json, ou cliquer pour choisir un fichier">
+      <div class="dz-icon" aria-hidden="true">⇪</div>
+      <strong>Glissez votre fichier .rtd ou .json ici</strong>
+      <p class="muted">ou cliquez pour choisir un fichier sur votre PC</p>
+      <p class="small muted">Robot doit être fermé avant l'extraction — SismoCheck refuse de démarrer si Robot est déjà ouvert.</p>
+      <input type="file" id="file-input" accept=".rtd,.json" aria-hidden="true" tabindex="-1">
+    </div>
+
+    <div id="progress-box" hidden>
+      <div class="progress" role="progressbar" aria-label="Progression de l'extraction Robot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="progress-bar"></span>
+      </div>
+      <div class="progress-label"><span id="progress-message">Extraction Robot en cours…</span><span class="num" id="progress-pct">0 %</span></div>
+      <p class="small muted">Progression indicative — Robot ne renvoie pas d'avancement réel.</p>
+      <div class="log" id="extract-log" aria-live="polite"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-ghost" type="button" id="btn-annuler-extraction">Annuler le suivi</button>
+      </div>
+    </div>
+
+    <div id="model-summary" class="card" style="margin-top:20px" hidden>
+      <h3 id="model-summary-title">Modèle chargé</h3>
+      <div class="grid grid-4" style="margin-top:12px">
+        <div><div class="kpi-label">Plan</div><div class="kpi-value num" style="font-size:20px" id="sum-plan">—</div></div>
+        <div><div class="kpi-label">Hauteur / niveaux</div><div class="kpi-value num" style="font-size:20px" id="sum-hauteur">—</div></div>
+        <div><div class="kpi-label">Surface totale</div><div class="kpi-value num" style="font-size:20px" id="sum-surface">—</div></div>
+        <div><div class="kpi-label">Nœuds / barres</div><div class="kpi-value num" style="font-size:20px" id="sum-noeuds">—</div></div>
+      </div>
+      <p class="small muted" style="margin-top:12px" id="sum-cas">—</p>
+      <div class="alert alert-warn" id="sum-avertissements" hidden></div>
+      <div class="btn-row">
+        <a class="btn btn-primary" id="btn-to-params" href="{{ url_for('parametres') }}">Continuer vers les paramètres →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-sans-robot">
+    <h2 id="t-sans-robot">Pas de fichier Robot sous la main ?</h2>
+    <p class="sub">Chargez un exemple pour découvrir l'application — aucun Robot, aucune licence nécessaire.</p>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-ghost exemple-load" type="button" data-exemple="conforme">Exemple conforme</button>
+      <button class="btn btn-ghost exemple-load" type="button" data-exemple="irregulier">Exemple irrégulier</button>
+      <button class="btn btn-ghost exemple-load" type="button" data-exemple="etude">etude.rtd (modèle test)</button>
+    </div>
+  </section>
+
+  <div class="alert alert-info" role="note">
+    <strong>Sécurité fichier :</strong> copie dans un dossier temporaire · empreinte SHA-256, taille et date
+    comparées avant / après · aucune sauvegarde · instance Robot dédiée et invisible ·
+    fermeture garantie, même en cas d'erreur · timeout 120 s.
+  </div>
+{% endblock %}

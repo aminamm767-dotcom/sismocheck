@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}SismoCheck — Résultats du diagnostic{% endblock %}
+{% block content %}
+  {% set badge = {"conforme": "badge-ok", "non conforme": "badge-bad", "non vérifiable": "badge-warn", "renseigné": "badge-info", "hors domaine": "badge-muted"} %}
+  <ol class="stepper" aria-label="Étapes du diagnostic">
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Accueil</span></li>
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Importer</span></li>
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Paramètres</span></li>
+    <li class="current"><span class="step-num">4</span><span class="step-label">Résultats</span></li>
+    <li><span class="step-num">5</span><span class="step-label">Rapport</span></li>
+  </ol>
+
+  <section class="section">
+    <h1>Résultats du diagnostic</h1>
+    <p class="sub"><strong>{{ modele.fichier_source or "Bâtiment" }}</strong> · Fichier : <span class="num">{{ modele.fichier_source or "—" }}</span></p>
+
+    <div class="card">
+      <div class="result-head">
+        <div class="score-card">
+          <div class="score-ring" role="img" aria-label="Score de risque {{ diagnostic.score_risque }} sur 100">
+            <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">
+              <circle class="ring-bg" cx="90" cy="90" r="80" fill="none" stroke-width="14"></circle>
+              <circle class="ring-fg" id="ring-fg" cx="90" cy="90" r="80" fill="none" stroke-width="14"
+                stroke="{{ couleur_anneau }}" stroke-dasharray="{{ '%.2f' % circonference }}" stroke-dashoffset="{{ '%.2f' % decalage_anneau }}"></circle>
+            </svg>
+            <div class="score-center">
+              <span class="score-num"><span id="res-score-num">{{ diagnostic.score_risque }}</span><small>/100</small></span>
+              <span class="muted small">score de risque</span>
+            </div>
+          </div>
+          <div class="score-level" id="res-niveau" style="color: {{ couleur_anneau }}">{{ diagnostic.niveau }}</div>
+          <p class="small muted" id="res-counts">{{ diagnostic.resume.conformes }} conforme(s) · {{ diagnostic.resume.non_conformes }} non conforme(s) · {{ diagnostic.resume.non_verifiables }} non vérifiable(s) · {{ diagnostic.resume.renseignes }} renseigné(s) · {{ diagnostic.resume.hors_domaine }} hors domaine</p>
+        </div>
+        <div>
+          <h2>Chiffres clés — RPS 2011</h2>
+          <div class="grid grid-2" id="kpi-grid">
+            {% for k in kpi %}
+            <div class="card kpi"><div class="kpi-label">{{ k.label }}</div>
+            <div class="kpi-value num">{{ k.value }}</div><div class="kpi-sub">{{ k.sub }}</div></div>
+            {% endfor %}
+          </div>
+          <p class="help" id="res-params" style="margin-top:12px"><strong>Paramètres :</strong> {{ params_texte }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-criteres">
+    <h2 id="t-criteres">Critères RPS 2011 — R1 à R11</h2>
+    <p class="sub">Filtrez par statut. Un critère « non vérifiable » n'est pas un défaut du bâtiment :
+      c'est une donnée manquante à compléter.</p>
+    <div class="filters" role="group" aria-label="Filtrer les critères par statut">
+      <button class="chip" type="button" data-filtre="tous" aria-pressed="true">Tous</button>
+      <button class="chip" type="button" data-filtre="conforme" aria-pressed="false">Conformes</button>
+      <button class="chip" type="button" data-filtre="non conforme" aria-pressed="false">Non conformes</button>
+      <button class="chip" type="button" data-filtre="non vérifiable" aria-pressed="false">Non vérifiables</button>
+      <button class="chip" type="button" data-filtre="renseigné" aria-pressed="false">Renseignés</button>
+      <button class="chip" type="button" data-filtre="hors domaine" aria-pressed="false">Hors domaine</button>
+    </div>
+    <div class="card" style="padding:0;overflow-x:auto">
+      <table class="criteria">
+        <thead><tr><th style="width:70px">Code</th><th>Critère</th><th style="width:170px">Statut</th><th style="width:120px">Confiance</th></tr></thead>
+        <tbody id="criteria-body">
+          {% for c in diagnostic.criteres %}
+          <tr data-statut="{{ c.statut }}" class="{{ 'row-bad' if c.statut == 'non conforme' else '' }}">
+            <td class="crit-code">{{ c.code }}</td>
+            <td><div class="crit-name">{{ c.nom }}</div><div class="crit-detail">{{ c.detail }}</div>
+              <details class="crit-more"><summary>Référence RPS 2011</summary>{{ c.source }}</details></td>
+            <td><span class="badge {{ badge[c.statut] }}">{{ c.statut }}</span></td>
+            <td><span class="tag-conf {{ 'inc' if c.confiance == 'INCERTAIN' else '' }}">{{ c.confiance }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="empty" id="criteria-empty" hidden>Aucun critère avec ce statut dans ce diagnostic.</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-cout">
+    <h2 id="t-cout">Coût indicatif de mise en conformité</h2>
+    <div class="card"><div id="cout-box">
+      {% if cout.total_bas_DH == 0 and cout.total_haut_DH == 0 %}
+      <div class="alert alert-warn"><strong>Coût non évaluable.</strong> {{ cout.note }}</div>
+      {% else %}
+      <div class="cost-range"><span class="cost-total num">{{ fmt_entier_fr(cout.total_bas_DH) }} DH – {{ fmt_entier_fr(cout.total_haut_DH) }} DH</span>
+      <span class="muted">fourchette indicative, HT — jamais un devis contractuel</span></div>
+      {% set gauche = (cout.total_bas_DH / 300000 * 100) | round %}
+      {% set largeur = ((cout.total_haut_DH - cout.total_bas_DH) / 300000 * 100) | round %}
+      <div class="cost-bar" role="img" aria-label="Fourchette de coût de {{ fmt_entier_fr(cout.total_bas_DH) }} DH à {{ fmt_entier_fr(cout.total_haut_DH) }} DH">
+        <span style="left:{{ gauche }}%;width:{{ largeur }}%"></span></div>
+      <div class="cost-bar-labels"><span>0 DH</span><span>Échelle : 0 – 300 000 DH</span></div>
+      <table class="postes"><thead><tr><th>Poste</th><th>Quantité</th><th class="num">Bas</th><th class="num">Haut</th></tr></thead>
+      <tbody>
+        {% for p in cout.postes %}
+        <tr><td>{{ p.poste }}</td><td class="num">{{ p.quantite }} {{ p.unite }}</td><td class="num">{{ fmt_entier_fr(p.bas_DH) }} DH</td><td class="num">{{ fmt_entier_fr(p.haut_DH) }} DH</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="2">Total indicatif</td><td class="num">{{ fmt_entier_fr(cout.total_bas_DH) }} DH</td><td class="num">{{ fmt_entier_fr(cout.total_haut_DH) }} DH</td></tr></tfoot></table>
+      <p class="help" style="margin-top:12px">{{ cout.note }}</p>
+      {% endif %}
+    </div></div>
+  </section>
+
+  <section class="section" aria-labelledby="t-reco">
+    <h2 id="t-reco">Recommandations</h2>
+    <div class="card"><ol class="reco-list" id="reco-list">
+      {% for r in recos %}
+      <li class="{{ r.kind }}"><div><span class="reco-kind">{{ r.titre }}</span><br>{{ r.texte }}</div></li>
+      {% endfor %}
+    </ol></div>
+  </section>
+
+  <div class="btn-row">
+    <a class="btn btn-ghost" href="{{ url_for('parametres') }}">← Modifier les paramètres</a>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('rapport') }}">Voir le rapport →</a>
+  </div>
+{% endblock %}

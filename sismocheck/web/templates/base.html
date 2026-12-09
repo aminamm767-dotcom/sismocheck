@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SismoCheck — Pré-diagnostic sismique RPS 2000/2011{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('accueil') }}">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="SismoCheck — bouclier bleu nuit, bâtiments et onde sismique rouge" onerror="this.remove()">
+      <span class="brand-text"><strong>SismoCheck</strong><span>Pré-diagnostic sismique · RPS 2000/2011 · Maroc</span></span>
+    </a>
+    <nav class="mainnav" aria-label="Navigation principale">
+      <a href="{{ url_for('accueil') }}" {% if page == 'accueil' %}aria-current="page"{% endif %}>Accueil</a>
+      <a href="{{ url_for('import_page') }}" {% if page == 'import' %}aria-current="page"{% endif %}>Importer</a>
+      <a href="{{ url_for('parametres') }}" {% if page == 'parametres' %}aria-current="page"{% endif %}>Paramètres</a>
+      <a href="{{ url_for('resultats') }}" {% if page == 'resultats' %}aria-current="page"{% endif %}>Résultats</a>
+      <a href="{{ url_for('rapport') }}" {% if page == 'rapport' %}aria-current="page"{% endif %}>Rapport</a>
+    </nav>
+    <span class="pill-local"><span class="dot"></span>Local · Hors-ligne</span>
+  </div>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="alert alert-warn" role="status" style="margin-top:16px">
+        {% for m in messages %}{{ m }}{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <strong>SismoCheck</strong> — FSTG Marrakech, Génie Civil GC3 · Équipe : Hassine Mohammed Amine,
+  Omar El Messioui, Aassem Saoud, Lachgar Abdrazak, Yassmine Bousseta · Encadrante : Ghatay Khadija<br>
+  Application locale — aucune donnée envoyée sur Internet.
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

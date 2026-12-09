@@ -237,3 +237,49 @@ Cas etude.rtd partiel : 2 conformes, 0 non conforme, 11 non vérifiables, score 
 - RPS 2000, méthode statique, régularité: https://fr.scribd.com/document/435615187/sd et https://www.civilmania.com/forums/topic/327-calcul-sismique/
 - Robot Python / RobotOM: https://forums.autodesk.com/t5/robot-structural-analysis-forum/python-integration-with-robot/m-p/14360846
 - pyrobotstructural: https://pypi.org/project/pyrobotstructural/0.1.0/
+
+## Phase 10 — Migration web v0.3 (09/12, construite et testée sous Linux)
+
+Tkinter remplacé par une application web Flask sur localhost
+(http://127.0.0.1:5000), thème clair (bleu nuit #0A2540 + rouge #D5001C du
+logo, sarcelle abandonnée). Le moteur n'a pas changé : diagnostic.py,
+cout.py, rapport.py, extracteur_robot.py sont intacts (git status vérifié).
+
+### Ce qui a été construit
+- `sismocheck/web/app.py` : factory `create_app()`, 5 pages Jinja (accueil,
+  import, paramètres, résultats, rapport) + API (`/api/etat`, `/api/import`,
+  `/api/exemples/<nom>`, `/api/parametres`, `/api/diagnostiquer`,
+  `/api/jobs/<id>`, `/api/nouveau`, `/api/rapport/pdf|tex`,
+  `/api/diagnostic.json`). Bind 127.0.0.1:5000, en-têtes nosniff / DENY.
+- `sismocheck/web/session.py` : état en mémoire, un seul diagnostic à la fois.
+- `sismocheck/web/validation.py` : validation stricte (types/domaines, bool
+  rejetés, chaînes numériques rejetées, atomicité tout ou rien).
+- `sismocheck/web/serialisation.py` : critères sérialisés tels quels, KPI
+  d'affichage (D, V_RPS, V_Robot, T), formatage français.
+- `sismocheck/web/extraction.py` : job .rtd en sous-processus (commande exacte
+  de app_tk.py, --timeout 120, timeout sous-processus 180 s), thread + job
+  UUID + polling 2 s, un seul job à la fois, progression INDICATIVE par étapes
+  (Robot n'émet pas d'avancement réel). Normalisation sha256_original -> sha256.
+- `lancer.bat` (Windows, double-clic) + `lancer.sh` (Linux/Mac) : venv,
+  vérification Flask, refus de seconde instance, nettoyage des dossiers
+  temporaires sismocheck_web_* de plus de 24 h, ouverture du navigateur.
+- `tests/test_web.py` : 40 tests web (39 du plan + 1 test de pages).
+
+### Vérifié (09/12, Linux, serveur réel + curl)
+- `pytest` : **61 passed** (21 existants + 40 web).
+- Pages / /import /parametres : 200 ; /resultats et /rapport sans diagnostic : 302.
+- Exemple conforme -> score 4/100, D 2,02, V_RPS 409 kN ; irrégulier ->
+  54/100, D 1,29, V_RPS 597 kN, coût 113 200–238 600 DH ; etude -> 34/100.
+- PDF téléchargé depuis le web : %PDF-, 4 204 octets ; .tex sans placeholder
+  restant ; diagnostic JSON complet. Résultats rendus : 5 badges non conformes,
+  4 postes de coût, ratio 1,51, paramètres pré-remplis (Za 3, Zv 3, III, S3, T1 0,9).
+- Import .rtd sur Linux -> 501 `extraction_non_disponible` ; .rtd sans signature
+  OLE -> 400 `fichier_corrompu`. Aucune URL externe dans templates/css/js.
+- Tkinter (`app_tk.py`) conservé comme secours en v0.3, marqué déprécié.
+
+### Reste à tester sur Windows (poste de l'utilisateur, Robot installé)
+- `lancer.bat` -> navigateur ouvert, accueil clair.
+- Import `etude.rtd` : job terminé, 54 nœuds / 12 barres, avertissement
+  « période modale : non lue automatiquement », diagnostic lançable.
+- Cas « Robot déjà ouvert » -> erreur `robot_deja_ouvert` en moins de 10 s.
+- Vérification visuelle des 5 écrans dans un vrai navigateur (captures).

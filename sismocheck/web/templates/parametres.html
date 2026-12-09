@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}SismoCheck — Paramètres RPS{% endblock %}
+{% block content %}
+  {% set modele = etat.modele %}
+  {% set manquants = etat.parametres_manquants %}
+  <ol class="stepper" aria-label="Étapes du diagnostic">
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Accueil</span></li>
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Importer</span></li>
+    <li class="current"><span class="step-num">3</span><span class="step-label">Paramètres</span></li>
+    <li><span class="step-num">4</span><span class="step-label">Résultats</span></li>
+    <li><span class="step-num">5</span><span class="step-label">Rapport</span></li>
+  </ol>
+
+  <section class="section">
+    <h1>Paramètres RPS 2000/2011</h1>
+    <p class="sub">Cliquez sur une carte pour choisir. <strong>Aucune valeur par défaut :</strong>
+      un paramètre non choisi reste absent — et les critères qui en dépendent seront
+      « non vérifiables », jamais « conformes » par défaut. Les valeurs déjà présentes
+      dans le modèle importé sont prioritaires et ne sont pas modifiables ici.</p>
+
+    {% if not modele %}
+    <div class="alert alert-warn" role="alert">
+      <strong>Aucun modèle chargé.</strong> Importez d'abord un modèle .json ou un .rtd extrait.
+      <a class="btn btn-primary" href="{{ url_for('import_page') }}" style="margin-left:12px">Importer un modèle →</a>
+    </div>
+    {% endif %}
+    {% if modele and manquants %}
+    <div class="alert alert-warn" role="note">
+      <strong>Paramètres manquants : {{ manquants | join(", ") }}.</strong>
+      Vous pouvez lancer le diagnostic quand même — les critères concernés seront « non vérifiables ».
+    </div>
+    {% endif %}
+
+    {% set groupes = [
+      ("za", "Zone sismique — accélération Za", "RPS 2011, tableau 5.1", "Zone d'accélération de la commune (décret 2-12-682, révisé 2-24-766 pour 80 communes après Al Haouz).", "zone_acceleration",
+       [(0, "Amax 0,01 g"), (1, "Amax 0,07 g"), (2, "Amax 0,10 g"), (3, "Amax 0,14 g"), (4, "Amax 0,18 g")]),
+      ("zv", "Zone sismique — vitesse Zv", "RPS 2011, tableau 5.1 — sert au calcul de F", "Coefficient de vitesse υ utilisé dans F = υ·S·D·I·W/K (éq. 6.1). Ne pas confondre avec Za.", "zone_vitesse",
+       [(0, "υ 0 m/s"), (1, "υ 0,07 m/s"), (2, "υ 0,10 m/s"), (3, "υ 0,13 m/s"), (4, "υ 0,17 m/s")]),
+    ] %}
+    {% for groupe, titre, ref, aide, cle, choix in groupes %}
+    <div class="card" style="margin-bottom:16px">
+      <h2>{{ titre }} <span class="muted small">({{ ref }})</span></h2>
+      <p class="help">{{ aide }}</p>
+      <div class="choice-grid" role="group" aria-label="{{ titre }}">
+        {% for valeur, sous in choix %}
+        <button type="button" class="choice-card" data-group="{{ groupe }}" data-value="{{ valeur }}"
+          aria-pressed="{{ 'true' if modele and modele.get(cle) == valeur else 'false' }}"
+          {% if modele and modele.get(cle) is not none %}disabled title="Valeur du modèle — non modifiable ici"{% endif %}
+          {% if not modele %}disabled{% endif %}><span class="choice-value">{{ valeur }}</span><span class="choice-sub"><span class="num">{{ sous }}</span></span></button>
+        {% endfor %}
+      </div>
+      {% if modele and modele.get(cle) is not none %}<p class="help">Valeur du modèle : {{ modele.get(cle) }} — non modifiable ici (réimportez un autre modèle pour la changer).</p>{% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Classe du bâtiment <span class="muted small">(tableau 3.1)</span></h2>
+        <p class="help">Coefficient de priorité I : le bâtiment est-il vital, important ou courant ?</p>
+        <div class="choice-grid cols-3" role="group" aria-label="Classe du bâtiment">
+          {% for valeur, sous in [("I", "Vital · I = 1,30"), ("II", "Important · I = 1,20"), ("III", "Courant · I = 1,00")] %}
+          <button type="button" class="choice-card" data-group="classe" data-value="{{ valeur }}"
+            aria-pressed="{{ 'true' if modele and modele.get('classe_batiment') == valeur else 'false' }}"
+            {% if modele and modele.get('classe_batiment') is not none %}disabled title="Valeur du modèle — non modifiable ici"{% endif %}
+            {% if not modele %}disabled{% endif %}><span class="choice-value">{{ valeur }}</span><span class="choice-sub">{{ sous }}</span></button>
+          {% endfor %}
+        </div>
+        {% if modele and modele.get('classe_batiment') is not none %}<p class="help">Valeur du modèle : {{ modele.get('classe_batiment') }} — non modifiable ici.</p>{% endif %}
+      </div>
+      <div class="card">
+        <h2>Site / sol <span class="muted small">(tableau 5.2)</span></h2>
+        <p class="help">Coefficient S, d'après l'étude géotechnique ou la nature du sol. S5 = étude spécialiste.</p>
+        <div class="choice-grid" role="group" aria-label="Site">
+          {% for valeur, sous in [("S1", "S = 1,0"), ("S2", "S = 1,2"), ("S3", "S = 1,4"), ("S4", "S = 1,8"), ("S5", "Spécialiste")] %}
+          <button type="button" class="choice-card" data-group="site" data-value="{{ valeur }}"
+            aria-pressed="{{ 'true' if modele and modele.get('site') == valeur else 'false' }}"
+            {% if modele and modele.get('site') is not none %}disabled title="Valeur du modèle — non modifiable ici"{% endif %}
+            {% if not modele %}disabled{% endif %}><span class="choice-value">{{ valeur }}</span><span class="choice-sub">{{ sous }}</span></button>
+          {% endfor %}
+        </div>
+        {% if modele and modele.get('site') is not none %}<p class="help">Valeur du modèle : {{ modele.get('site') }} — non modifiable ici.</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Période fondamentale T1 <span class="muted small">(optionnel)</span></h2>
+      <p class="help">À saisir depuis l'analyse modale Robot : dans Robot, onglet « Analyse modale »,
+        1<sup>er</sup> mode → T1 (s). La lecture automatique n'est pas encore validée. Si T1 est
+        absente, le moteur l'estime par §6.3 quand le système de contreventement est connu.</p>
+      <div class="field">
+        <label for="t1">T1 en secondes</label>
+        <input type="number" id="t1" min="0" max="10" step="0.01" placeholder="ex. 0,45"
+          {% if modele and modele.get('periode_fondamentale_s') is not none %}value="{{ modele.get('periode_fondamentale_s') }}" disabled{% endif %}
+          {% if not modele %}disabled{% endif %}>
+      </div>
+      {% if modele and modele.get('periode_fondamentale_s') is not none %}<p class="help">Valeur du modèle : {{ modele.get('periode_fondamentale_s') }} s — non modifiable ici.</p>{% endif %}
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Données complémentaires <span class="muted small">(optionnel — à estimer par l'utilisateur)</span></h2>
+      <p class="help">Le moteur en a besoin pour certains critères et pour chiffrer le chemisage et les voiles.
+        Robot ne fournit pas ces quantités : sans elles, R5 et le détail du coût restent « non vérifiables »
+        ou limités à l'étude complète.</p>
+      <div class="grid grid-2">
+        <div class="field">
+          <label for="systeme">Système de contreventement</label>
+          <select id="systeme" {% if modele and modele.get('systeme_contreventement') is not none %}disabled{% endif %} {% if not modele %}disabled{% endif %}>
+            <option value="">— non renseigné —</option>
+            {% for v in ["portiques", "portiques_voiles", "voiles", "voiles_couples"] %}
+            <option value="{{ v }}" {% if modele and modele.get('systeme_contreventement') == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="ductilite">Ductilité</label>
+          <select id="ductilite" {% if modele and modele.get('ductilite') is not none %}disabled{% endif %} {% if not modele %}disabled{% endif %}>
+            <option value="">— non renseignée —</option>
+            {% for v in ["ND1", "ND2", "ND3"] %}
+            <option value="{{ v }}" {% if modele and modele.get('ductilite') == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="saillie-x">Saillie X (m)</label>
+          <input type="number" id="saillie-x" min="0" step="0.1" placeholder="ex. 2,0"
+            {% if modele and modele.get('saillie_x_m') is not none %}value="{{ modele.get('saillie_x_m') }}" disabled{% endif %}
+            {% if not modele %}disabled{% endif %}>
+        </div>
+        <div class="field">
+          <label for="saillie-y">Saillie Y (m)</label>
+          <input type="number" id="saillie-y" min="0" step="0.1" placeholder="ex. 1,0"
+            {% if modele and modele.get('saillie_y_m') is not none %}value="{{ modele.get('saillie_y_m') }}" disabled{% endif %}
+            {% if not modele %}disabled{% endif %}>
+        </div>
+        <div class="field">
+          <label for="nb-poteaux">Poteaux à chemiser (ml, estimation)</label>
+          <input type="number" id="nb-poteaux" min="0" step="1" placeholder="ex. 12"
+            {% if modele and modele.get('nb_poteaux_a_chemiser') %}value="{{ modele.get('nb_poteaux_a_chemiser') }}" disabled{% endif %}
+            {% if not modele %}disabled{% endif %}>
+        </div>
+        <div class="field">
+          <label for="surface-voiles">Voiles BA à ajouter (m², estimation)</label>
+          <input type="number" id="surface-voiles" min="0" step="1" placeholder="ex. 30"
+            {% if modele and modele.get('surface_voiles_a_ajouter_m2') %}value="{{ modele.get('surface_voiles_a_ajouter_m2') }}" disabled{% endif %}
+            {% if not modele %}disabled{% endif %}>
+        </div>
+      </div>
+    </div>
+
+    <div class="param-summary" id="param-summary-text"><strong>Paramètres choisis :</strong> Za — · Zv — · Classe — · Site —</div>
+
+    <div class="btn-row">
+      <a class="btn btn-ghost" href="{{ url_for('import_page') }}">← Retour à l'import</a>
+      <button class="btn btn-primary btn-lg" id="btn-diagnostiquer" type="button" {% if not modele %}disabled{% endif %}>Lancer le diagnostic →</button>
+      <button class="btn btn-ghost" type="button" data-modal-open="modal-aide">Aide : d'où viennent ces valeurs ?</button>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="modal-aide" role="dialog" aria-modal="true" aria-labelledby="modal-aide-titre">
+    <div class="modal">
+      <h2 id="modal-aide-titre">D'où viennent ces valeurs ?</h2>
+      <p><strong>Za / Zv :</strong> zonage sismique de la commune — décret 2-12-682 (RPS 2000 version 2011),
+        révisé par le décret 2-24-766 (2024) pour environ 80 communes touchées par le séisme d'Al Haouz.</p>
+      <p><strong>Classe :</strong> usage du bâtiment (tableau 3.1) — I vital (hôpital, secours), II important
+        (école, lieu public), III courant (logement, bureau).</p>
+      <p><strong>Site :</strong> nature du sol (tableau 5.2) — étude géotechnique G2, ou à défaut S2
+        selon le RPS (SismoCheck ne l'applique jamais en silence : c'est vous qui choisissez).</p>
+      <p class="muted small">Sources secondaires concordantes — texte officiel du RPS à relire avant la remise.</p>
+      <div class="btn-row"><button class="btn btn-navy" type="button" data-modal-close>Fermer</button></div>
+    </div>
+  </div>
+{% endblock %}

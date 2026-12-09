@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}SismoCheck — Rapport de pré-diagnostic{% endblock %}
+{% block content %}
+  <ol class="stepper" aria-label="Étapes du diagnostic">
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Accueil</span></li>
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Importer</span></li>
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Paramètres</span></li>
+    <li class="done"><span class="step-num">✓</span><span class="step-label">Résultats</span></li>
+    <li class="current"><span class="step-num">5</span><span class="step-label">Rapport</span></li>
+  </ol>
+
+  <section class="section" style="text-align:center">
+    <h1>Rapport de pré-diagnostic</h1>
+    <p class="sub">Aperçu du document qui sera téléchargé — format académique, français, noir et blanc.</p>
+    <div class="download-row">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('api_rapport_pdf') }}">Télécharger le PDF</a>
+      <a class="btn btn-navy btn-lg" href="{{ url_for('api_rapport_tex') }}">Télécharger le .tex rempli</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('api_diagnostic_json') }}">Télécharger le diagnostic JSON</a>
+    </div>
+    <p class="small muted">Nom du fichier : <span class="num">{{ nom_fichier }}</span> ·
+      généré localement (fpdf2 + modèle LaTeX rempli) — aucune donnée envoyée sur Internet.</p>
+  </section>
+
+  <section class="section" aria-label="Aperçu du rapport">
+    <div class="report-preview">
+      <p style="text-align:center;font-size:13px;font-family:var(--font-ui);color:#444">FSTG Marrakech — Génie Civil GC3 · Module Entrepreneuriat &amp; Innovation</p>
+      <h2>SismoCheck — Rapport de pré-diagnostic sismique</h2>
+      <p style="text-align:center">Bâtiment : {{ modele.fichier_source or "Bâtiment sans nom" }} — <span class="num">{{ modele.fichier_source or "—" }}</span></p>
+      <div class="rp-rule"></div>
+      <p><strong>Résultat global :</strong> {{ diagnostic.niveau }} — score {{ diagnostic.score_risque }}/100 (indicatif).</p>
+      <p><strong>Paramètres :</strong> {{ params_texte }}
+        {% if diagnostic.facteur_D is not none %}· D = {{ fmt_fr(diagnostic.facteur_D) }}{% endif %}
+        {% if diagnostic.effort_tranchant_rps_kN is not none %}· V<sub>RPS</sub> = {{ fmt_entier_fr(diagnostic.effort_tranchant_rps_kN) }} kN{% endif %}
+        {% if modele.effort_tranchant_base_robot_kN is not none %}· V<sub>Robot</sub> = {{ fmt_entier_fr(modele.effort_tranchant_base_robot_kN) }} kN{% endif %}.</p>
+      <table>
+        <thead><tr><th>Code</th><th>Critère</th><th>Statut</th></tr></thead>
+        <tbody>
+          {% for c in diagnostic.criteres if c.statut in ("non conforme", "non vérifiable") %}
+          <tr><td>{{ c.code }}</td><td>{{ c.nom }}</td><td>{{ c.statut }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p style="margin-top:14px"><strong>Coût indicatif :</strong>
+        {% if cout.total_bas_DH == 0 and cout.total_haut_DH == 0 %}non évaluable — {{ cout.note }}
+        {% else %}{{ fmt_entier_fr(cout.total_bas_DH) }} – {{ fmt_entier_fr(cout.total_haut_DH) }} DH
+        ({{ cout.postes | map(attribute="poste") | join(", ") }}).{% endif %}
+        Prix [HYPOTHÈSE à valider] — ne pas utiliser comme devis contractuel.</p>
+      <p><strong>Limites :</strong> pré-diagnostic indicatif uniquement. Faire valider par un
+        ingénieur agréé, notamment en cas de risque élevé.</p>
+      <p class="small muted" style="text-align:center;margin-top:20px">SismoCheck v0.3 — FSTG Marrakech · {{ date_rapport }}</p>
+    </div>
+  </section>
+
+  <div class="btn-row" style="justify-content:center">
+    <a class="btn btn-ghost" href="{{ url_for('resultats') }}">← Retour aux résultats</a>
+    <button class="btn btn-navy" type="button" data-nouveau> Nouveau diagnostic</button>
+  </div>
+{% endblock %}
